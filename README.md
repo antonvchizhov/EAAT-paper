@@ -29,8 +29,8 @@ TFB-TBOA (300 nM).
 
 | File | Description |
 |------|-------------|
-| `EAAT_main10.py` | Main script: parameter definitions, ODE integration, fitting routines, plotting |
-| `Pars_and_Functions10_numba.py` | Helper module: ODE right-hand side (Numba-JIT), activation and transporter functions, stimulus, experimental data loader |
+| `EAAT_main11.py` | Main script: parameter definitions, ODE integration, fitting routines, plotting |
+| `Pars_and_Functions11_numba.py` | Helper module: ODE right-hand side (Numba-JIT), activation and transporter functions, stimulus, experimental data loader |
 
 **Experimental data files** :
 
@@ -111,7 +111,7 @@ The neuronal voltages (soma `U`, dendrite `U_d`) are integrated separately in
 dC_glu/dt        = (C_glu_periph − C_glu) / τ_glU  +  F · ν(t)          [eq. 12]
 
 dC_glu_periph/dt = (C_glu − C_glu_periph) / (β · τ_glU)
-                   + (C_glu_ref − C_glu_periph) / τ_diff
+                   + (C_glu_0 − C_glu_periph) / τ_diff
                    − α_periph · f_EAAT2(C_glu_periph)                     [eq. 13]
 
 dF/dt = −(F − F₀) / τ_F  +  H_F · (1 − F) · C_glu_periph / k½          [eq. 15]
@@ -119,15 +119,12 @@ dF/dt = −(F − F₀) / τ_F  +  H_F · (1 − F) · C_glu_periph / k½       
 dD/dt = −(D − 1)  / τ_D  −  H_D · D · S_AMPA(C_glu)                     [eq. 16]
 
 d(mAMPA)/dt = (−mAMPA + S_AMPA(C_glu) · D) / τ_AMPA                     [eq. 9]
+
 ```
 
-**Note on eq. 12:** the depression factor `D` is not multiplied into the release
-term in the current version (see comment `# 12.03.2026` in the source); the
-glutamate release is modulated by `F` only.
+### NMDA conductance
 
-**Note on eq. 16:** depression is driven by `S_AMPA(C_glu)` rather than
-`C_glu_periph / k½`; this reflects the final fitted model (see comment
-`# 12.03.2026`).
+mNMDA = S_NMDA(C_glu_periph) - S_NMDA(C_glu_0)
 
 ### Receptor sensitivity functions (eq. 11)
 
@@ -156,23 +153,22 @@ f_NMDA(V, [Mg]_o) = 1 / (1 + ([Mg]_o / 3.57) · exp(−0.062 · V))
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| `amplitude` | 98.95 µM/ms | Glutamate release amplitude |
-| `tau_glU0` | 3.08 ms | Cleft diffusion time |
-| `tau_diff` | 3167 ms | Perisynaptic-to-bath diffusion time |
-| `beta` | 153.7 | Volume ratio perisynaptic/cleft |
-| `EAAT_perif` | 0.24 µM/ms | EAAT uptake rate α_periph |
-| `glU0` | 0.06 µM | Background perisynaptic glutamate |
-| `tau_F` | 293 ms | Facilitation decay time |
-| `H_F` | 6.05 ms⁻¹ | Facilitation increment |
-| `F0` | 0.54 | Resting facilitation |
-| `H_D` | 1.9 | Depression increment |
-| `tau_D` | 456 ms | Depression decay time |
-| `gmax_AMPA` | 6222 nS | Maximum AMPA conductance (Cell 2) |
-| `gmax_NMDA` | 85.2 nS | Maximum NMDA conductance (Cells 3/4) |
-| `gmax2_NMDA` | 155 nS | Maximum NMDA conductance (Cell 3, ±40 mV) |
+| `amplitude` | 200 µM/ms | Glutamate release amplitude |
+| `tau_glU` | 2.9 ms | Cleft diffusion time |
+| `tau_diff` | 1.17 s | Perisynaptic-to-bath diffusion time |
+| `beta` | 66 | Volume ratio perisynaptic/cleft |
+| `EAAT_perif` | 0.31 µM/ms | EAAT uptake rate α_periph |
+| `C_glU_0` | 2 µM | Background perisynaptic glutamate |
+| `tau_F` | 0.16 ms | Facilitation decay time |
+| `H_F` | 64 ms⁻¹ | Facilitation increment |
+| `F0` | 0.42 | Resting facilitation |
+| `H_D` | 1.3 s⁻¹ | Depression increment |
+| `tau_D` | 410 ms | Depression decay time |
+| `gmax_AMPA` | 3040 nS | AMPA conductance scale |
+| `gmax_NMDA` | 75 nS | NMDA conductance scale |
 | `tau_m` | 11 ms | Membrane time constant |
 | `gamma` | 2 | Dendrite/soma area ratio |
-| `l` | 1.27 | Electrotonic parameter |
+| `l` | 1.3 | Electrotonic parameter |
 | `Mg` | 1 mM | Extracellular Mg²⁺ |
 
 ---
